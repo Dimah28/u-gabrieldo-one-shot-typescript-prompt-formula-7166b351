@@ -76,6 +76,15 @@ def main():
     # entry's character count, so the gate sees exactly 792 characters.
     with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(ENTRY)
+    # Read the file back from disk and verify the bytes on disk are
+    # exactly the entry: a short write or encoding slip must fail loudly
+    # here instead of shipping a truncated entry to the gate.
+    with open(out_path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != ENTRY:
+        print("invalid entry: read-back mismatch (%d chars on disk, "
+              "expected %d)" % (len(written), len(ENTRY)), file=sys.stderr)
+        return 1
     print("wrote %d characters to %s" % (len(ENTRY), out_path))
     return 0
 
